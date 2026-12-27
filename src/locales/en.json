@@ -1,0 +1,32 @@
+{
+  "common": { "id": "ID", "search": "Search", "add": "Add new", "edit": "Edit", "actions": "Actions", "createdAt": "Created at" },
+  "menu": {
+    "dashboard": "Dashboard",
+    "patientManagement": "Patient Management",
+    "medicalCategories": "Medical Categories",
+    "medicalCases": "Medical Cases",
+    "createCase": "Create case",
+    "caseDetail": "Case detail",
+    "editCase": "Edit case",
+    "examManagement": "Exam Management",
+    "examExecutions": "Exam Executions",
+    "userManagement": "User Management",
+    "userList": "User List",
+    "userPermissions": "User Permissions"
+  },
+  "auth": { "login": "Login", "logout": "Logout", "username": "Username", "password": "Password", "or": "OR" },
+  "dashboard": {
+    "totalUsers": "Total users",
+    "onlineUsers": "Online users",
+    "runningExams": "Exams in progress",
+    "newUsers": "New users this month"
+  },
+  "categories": {
+    "clinical": "Clinical Examination",
+    "paraclinical": "Paraclinical Test",
+    "nameVi": "Category name [VI]",
+    "nameEn": "Category name [EN]",
+    "description": "Description"
+  },
+  "cases": { "title": "Medical Cases", "viewDetail": "View detail" }
+}

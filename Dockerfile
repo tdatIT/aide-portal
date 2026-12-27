@@ -6,18 +6,17 @@ ARG BUILD_ENV=dev
 FROM node:22-alpine AS base
 WORKDIR /app
 COPY package*.json ./
-COPY yarn.lock ./
 
 # Dependencies stage
 FROM base AS deps
-RUN yarn install --frozen-lockfile
+RUN npm ci
 
 # Development stage
 FROM base AS dev
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 EXPOSE 5173
-CMD ["yarn", "dev", "--host", "0.0.0.0"]
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 # Build stage for production
 FROM base AS build
@@ -29,7 +28,7 @@ ENV NODE_ENV=${BUILD_ENV}
 ENV VITE_MODE=${BUILD_ENV}
 
 # Build the application
-RUN yarn build
+RUN npm run build
 
 # Production stage
 FROM nginx:alpine AS production

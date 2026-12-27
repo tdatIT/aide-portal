@@ -1,229 +1,82 @@
-// Common types for the admin portal application
+export type ThemeMode = 'light' | 'dark'
+export type Language = 'vi' | 'en'
+export type ResultKind = 'clinical' | 'paraclinical'
+export type CaseStatus = 'VISIBLE' | 'HIDDEN'
 
-// Base User interface
-export interface BaseUser {
+export interface ApiResponse<T> {
+  code: number
+  message: string
+  data: T
+}
+
+export interface Page<T> {
+  items: T[]
+  total: number
+}
+
+export interface PageParams {
+  page: number
+  size: number
+}
+
+export interface SessionUser {
+  username: string
+  fullName: string
+  email?: string
+}
+
+export interface AuthData {
+  accessToken: string
+  refreshToken: string
+  user?: SessionUser
+}
+
+export interface Role {
+  id: number
+  name: string
+  description: string
+}
+
+export interface User {
   id: string
   username: string
   fullname: string
   email: string
   isActive: boolean
   createdAt: string
-  updatedAt: string
-  // UI state
-  statusLoading?: boolean
-  // Legacy fields for backward compatibility
-  userId?: string
-  fullName?: string
-  avatar?: string
-  role?: UserRole
-}
-
-// User for list view (without roles)
-export interface User extends BaseUser {
-  // No roles field for list view
-}
-
-// User for permissions view (with roles)
-export interface UserWithRoles extends BaseUser {
   roles?: Role[]
-}
-
-export interface UserRole {
-  id: string | number
-  name: string
-  permissions: string[]
-}
-
-// Auth response types
-export interface AuthResponse {
-  code: number
-  message: string
-  data: {
-    accessToken: string
-    refreshToken: string
-    expiresIn: number
-    user: UserWithRoles
-  }
-}
-
-export interface GoogleAuthRequest {
-  token: string
-}
-
-export interface LoginRequest {
-  username: string
-  password: string
-}
-
-// Role management types
-export interface Role {
-  id: number
-  name: string
-  description: string
-  createdAt: string
-  updatedAt: string
-  // Legacy fields for backward compatibility
-  permissions?: string[]
-}
-
-export interface Permission {
-  id: string
-  name: string
-  description: string
-  module?: string
-}
-
-export interface Patient {
-  id: string
-  name: string
-  email: string
-  phone: string
-  address: string
-  dateOfBirth: string
-  gender: 'male' | 'female' | 'other'
-  medicalHistory?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ClinicalCategory {
-  id: string
-  nameVi: string
-  nameEn: string
-  description: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ParaclinicalCategory {
-  id: string
-  nameVi: string
-  nameEn: string
-  description: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface MedicalCase {
-  id: string
-  patientId: string
-  patient?: Patient
-  categoryId: string
-  category?: ClinicalCategory
-  title: string
-  description: string
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
-  symptoms: string[]
-  diagnosis?: string
-  treatment?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface TestExecution {
-  id: string
-  userId: string
-  user?: any
-  testId: string
-  testName: string
-  startTime: string
-  endTime?: string
-  score?: number
-  status: 'started' | 'completed' | 'abandoned'
-  answers: any[]
-  createdAt: string
-}
-
-export interface DashboardStats {
-  totalUsers: number
-  activeUsers: number
-  monthlyTests: number
-  newUsers: number
-}
-
-// API Response types - Updated for new format
-export interface ApiResponse<T = any> {
-  code: number
-  message: string
-  data: T
-}
-
-export interface PaginatedResponse<T = any> {
-  items: T[]
-  total: number
-  page: number
-  size: number
-  has_more: boolean
-}
-
-export interface TableColumn {
-  title: string
-  dataIndex?: string | string[]
-  key: string
-  width?: number
-  fixed?: 'left' | 'right'
-  sorter?: boolean
-  filters?: any[]
-  render?: (value: any, record: any) => any
-}
-
-// Menu item type for sidebar
-export interface MenuItem {
-  key: string
-  icon?: any
-  label: string
-  children?: MenuItem[]
-  path?: string
-  roles?: string[]
-}
-
-// Theme type
-export type ThemeMode = 'light' | 'dark'
-
-// Language type
-export type Language = 'vi' | 'en' 
-
-// Patient case
-export interface PatientItems {
-  id: number
-  name: string
-  language: string
-  gender: 'MALE' | 'FEMALE' | 'OTHER'
-  age: number
-  reasonForVisit: string
-  occupation: string
-  medicalHistory: string
-  dentalHistory: string
-  clinicalHistory: string
-  requestCount: number
-  images: string[] | null
-  clinicalResult: string | null
-  paraclinicalResult: string | null
-  finalDiagnosis: string | null
-  diffDiagnosis: string | null
-  treatment: string | null
-  status: 'VISIBLE' | 'HIDDEN'
   statusLoading?: boolean
-  createdAt: string
-  updatedAt: string
-  createdBy: string
-  updatedBy: string
 }
 
-// Image upload response
-export interface UploadedImage {
+export interface Category {
   id: number
-  publicUrl: string
-  format: string
+  nameVi: string
+  nameEn: string
+  description: string
+  createdAt: string
 }
 
-export interface ImageUploadResponse {
-  images: UploadedImage[]
+export type CategoryPayload = Pick<Category, 'nameVi' | 'nameEn' | 'description'>
+
+export interface CaseImage {
+  id: number
+  url: string
+  persisted?: boolean
 }
 
-// Create patient request/response
-export interface CreatePatientRequest {
-  language: string
+export interface CaseListItem {
+  id: number
+  name: string
+  reasonForVisit: string
+  language: Language
+  requestCount: number
+  status: CaseStatus
+  createdAt: string
+  statusLoading?: boolean
+}
+
+export interface CaseProfile {
+  language: Language
   name: string
   gender: string
   age: number | null
@@ -232,110 +85,76 @@ export interface CreatePatientRequest {
   medicalHistory: string
   dentalHistory: string
   clinicalHistory: string
-  imageIds: number[]
 }
 
-export interface CreatePatientResponse {
-  patientId: number
-}
+export type ProfilePayload = CaseProfile & { imageIds: number[] }
 
-export interface ClinicalResult {
-  textResult: string
-  cateId: number
-  imageIds: number[]
-}
-
-export interface ParaclinicalResult {
-  cateId: number
-  textResult: string
-  score: boolean
-  imageIds: number[]
-}
-
-export interface DifferentialDiagnosis {
-  name: string
-  score: boolean
-}
-
-export interface ExaminationRequest {
-  clinicalRs: ClinicalResult[]
-  paraclinicalRs: ParaclinicalResult[]
-  diffDiagnosis: DifferentialDiagnosis[]
-  finalDiagnosis: string
-  treatment: string
-  instruction: string
-  aiContext: string
-}
-
-// Patient detail response types
-export interface PatientImage {
+export interface ExamResult {
   id: number
-  url: string
-}
-
-export interface ClinicalResultDetail {
-  id: number
-  clinicalCateId: number
   testNameVi: string
   testNameEn: string
   textResult: string
   notes: string
-  images: PatientImage[]
+  images?: CaseImage[] | null
+  clinicalCateId?: number
+  paraclinicalCateId?: number
+  score?: boolean
 }
 
-export interface ParaclinicalResultDetail {
-  id: number
-  paraclinicalCateId: number
-  testNameVi: string
-  testNameEn: string
+export interface ExamResultDraft {
+  key: number
+  id?: number
+  cateId?: number
   textResult: string
   notes: string
   score: boolean
-  images: PatientImage[]
+  images: CaseImage[]
+  saving?: boolean
 }
 
-export interface FinalDiagnosis {
-  name: string
-}
-
-export interface DifferentialDiagnosisDetail {
+export interface DiffDiagnosis {
   id: number
   name: string
   score: boolean
 }
 
-export interface Treatment {
-  treatmentNotes: string
+export interface DiffDiagnosisDraft {
+  key: number
+  id?: number
+  name: string
+  score: boolean
+  saving?: boolean
 }
 
-export interface PatientDetail {
+export interface CaseDetail extends CaseProfile {
   id: number
-  name: string
-  language: string
-  gender: 'MALE' | 'FEMALE' | 'OTHER'
-  age: number
-  reasonForVisit: string
-  occupation: string
-  medicalHistory: string
-  dentalHistory: string
-  clinicalHistory: string
   requestCount: number
-  images: PatientImage[]
-  clinicalResult: ClinicalResultDetail[]
-  paraclinicalResult: ParaclinicalResultDetail[]
-  finalDiagnosis: FinalDiagnosis
-  diffDiagnosis: DifferentialDiagnosisDetail[]
-  treatment: Treatment
-  status: 'PENDING' | 'VISIBLE' | 'HIDDEN'
+  status: CaseStatus
   aiContext: string
   instruction: string
+  images: CaseImage[] | null
+  clinicalResult: ExamResult[] | null
+  paraclinicalResult: ExamResult[] | null
+  diffDiagnosis: DiffDiagnosis[] | null
+  finalDiagnosis: { name: string } | null
+  treatment: { treatmentNotes: string } | null
   createdAt: string
   updatedAt: string
   createdBy: string
   updatedBy: string
 }
 
-export interface ExamSessionListItem {
+export interface ExaminationPayload {
+  clinicalRs: { cateId?: number; textResult: string; imageIds: number[] }[]
+  paraclinicalRs: { cateId?: number; textResult: string; score: boolean; imageIds: number[] }[]
+  diffDiagnosis: { name: string; score: boolean }[]
+  finalDiagnosis: string
+  treatment: string
+  instruction: string
+  aiContext: string
+}
+
+export interface ExamSession {
   sessId: string
   patientId: number
   userId: string
@@ -351,10 +170,9 @@ export interface ExamSessionListItem {
   aiFeedback: string | null
   selectionFeedback: string | null
   createdAt: string
-  updatedAt: string
 }
 
-export interface ExamSessionStats {
+export interface ExamDayStats {
   date: string
   totalCount: number
   completedCount: number

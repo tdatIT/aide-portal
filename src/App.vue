@@ -1,67 +1,19 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useAppStore } from '@/stores'
+import { useAppStore } from '@/stores/app'
+import { theme } from 'ant-design-vue'
+import enUS from 'ant-design-vue/es/locale/en_US'
+import viVN from 'ant-design-vue/es/locale/vi_VN'
+import { computed } from 'vue'
 
 const appStore = useAppStore()
-
-onMounted(() => {
-  document.documentElement.setAttribute('data-theme', appStore.theme)
-})
+const themeConfig = computed(() => ({
+  algorithm: appStore.isDark ? theme.darkAlgorithm : theme.defaultAlgorithm
+}))
+const locale = computed(() => (appStore.language === 'en' ? enUS : viVN))
 </script>
 
 <template>
-  <router-view />
+  <a-config-provider :theme="themeConfig" :locale="locale">
+    <router-view />
+  </a-config-provider>
 </template>
-
-<style>
-/* Global styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-  line-height: 1.5;
-  color: #333;
-  background-color: #f0f2f5;
-}
-
-[data-theme="dark"] body {
-  background-color: #000;
-  color: #fff;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #2f2f2f;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: #6f6f6f;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #8f8f8f;
-}
-</style>

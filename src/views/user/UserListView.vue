@@ -1,267 +1,148 @@
-<template>
-  <div class="user-list">
-    <div class="page-header">
-      <h1>{{ $t('menu.userList') }}</h1>
-      <p>Quản lý thông tin người dùng trong hệ thống</p>
-    </div>
-
-    <a-card class="user-card">
-
-      <div class="table-toolbar">
-        <a-input-search
-          v-model:value="searchValue"
-          :placeholder="`${$t('common.search')} người dùng`"
-          style="width: 300px"
-          @search="handleSearch"
-          allow-clear
-        />
-        
-        <a-space>
-          <a-select
-            v-model:value="statusFilter"
-            placeholder="Lọc theo trạng thái"
-            style="width: 150px"
-            allow-clear
-            @change="handleStatusFilter"
-          >
-            <a-select-option :value="true">Active</a-select-option>
-            <a-select-option :value="false">Inactive</a-select-option>
-          </a-select>
-        </a-space>
-      </div>
-
-      <a-table
-        :columns="columns"
-        :data-source="dataSource"
-        :loading="loading"
-        :pagination="pagination"
-        @change="handleTableChange"
-        row-key="id"
-      >
-        <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'avatar'">
-            <a-avatar :src="record.avatar">
-              {{ (record.fullname || record.name || '').charAt(0) }}
-            </a-avatar>
-          </template>
-          <template v-else-if="column.key === 'isActive'">
-            <a-switch
-              v-model:checked="record.isActive"
-              :loading="record.statusLoading"
-              checked-children="Active"
-              un-checked-children="Inactive"
-              @change="updateUserStatus(record)"
-            />
-          </template>
-          <template v-else-if="column.key === 'createdAt'">
-            {{ formatTimeDate(record.createdAt) }}
-          </template>
-
-          <template v-else-if="column.key === 'actions'">
-            <a-button type="text" size="small" @click="viewPermissions(record)">
-              <KeyOutlined />
-              Phân quyền
-            </a-button>
-          </template>
-        </template>
-      </a-table>
-    </a-card>
-
-
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
-import { APIClient } from '@/api'
-import type { User, TableColumn } from '@/types'
+import { userApi, type UserQuery } from '@/api/users'
+import PageHeader from '@/components/common/PageHeader.vue'
+import { usePagination } from '@/composables/usePagination'
+import type { Page, User } from '@/types'
+import { formatDateTime } from '@/utils/date'
+import { notifyError } from '@/utils/notify'
 import { KeyOutlined } from '@ant-design/icons-vue'
-import { formatTimeDate } from '@/helper/date'
+import { message } from 'ant-design-vue'
+import { onMounted, ref } from 'vue'
 
-const router = useRouter()
+const SORT_FIELDS: Record<string, string> = { fullname: 'full_name', email: 'email', createdAt: 'created_at' }
 
-// Reactive data
-const dataSource = ref<User[]>([])
+const users = ref<User[]>([])
 const loading = ref(false)
-const searchValue = ref('')
-const statusFilter = ref<boolean | undefined>()
+const search = ref('')
+const activeFilter = ref<'active' | 'inactive'>()
+const sort = ref<Pick<UserQuery, 'sort_field' | 'sort_direction'>>({})
+const pagination = usePagination('người dùng')
 
-// Pagination
-const pagination = reactive({
-  current: 1,
-  pageSize: 10,
-  total: 0,
-  showSizeChanger: true,
-  showQuickJumper: true,
-  showTotal: (total: number, range: [number, number]) => 
-    `${range[0]}-${range[1]} của ${total} người dùng`
-})
+const activeOptions = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]
 
-
-
-// Table columns
-const columns: TableColumn[] = [
-  {
-    title: 'ID',
-    dataIndex: 'id',
-    key: 'id',
-    width: 80
-  },
-  {
-    title: 'Avatar',
-    key: 'avatar',
-    width: 80
-  },
-  {
-    title: 'Họ và tên',
-    dataIndex: 'fullname',
-    key: 'fullname',
-    sorter: true
-  },
-  {
-    title: 'Email',
-    dataIndex: 'email',
-    key: 'email',
-    sorter: true
-  },
-  {
-    title: 'Trạng thái',
-    key: 'isActive',
-    width: 120,
-    filters: [
-      { text: 'Active', value: true },
-      { text: 'Inactive', value: false }
-    ]
-  },
-  {
-    title: 'Ngày tạo',
-    dataIndex: 'createdAt',
-    key: 'createdAt',
-    width: 150,
-    sorter: true
-  },
-  {
-    title: 'Hành động',
-    key: 'actions',
-    width: 120,
-    fixed: 'right'
-  }
+const columns = [
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 190 },
+  { title: 'Họ và tên', dataIndex: 'fullname', key: 'fullname', width: 170, sorter: true },
+  { title: 'Email', dataIndex: 'email', key: 'email', width: 210, sorter: true },
+  { title: 'Trạng thái', key: 'isActive', width: 120 },
+  { title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 170, sorter: true },
+  { title: 'Hành động', key: 'actions', width: 140, fixed: 'right' }
 ]
 
-// Methods
-const fetchData = async (params?: any) => {
+// The API has no status filter, so the matching users are filtered here.
+const loadFiltered = async (query: UserQuery): Promise<Page<User>> => {
+  const matches = (await userApi.listAll(query)).filter(user => user.isActive === (activeFilter.value === 'active'))
+  const start = (pagination.current - 1) * pagination.pageSize
+  return { items: matches.slice(start, start + pagination.pageSize), total: matches.length }
+}
+
+let lastRequest = 0
+const load = async () => {
+  const request = ++lastRequest
+  loading.value = true
   try {
-    loading.value = true
-    const requestParams = {
-      page: pagination.current,
-      size: pagination.pageSize,
-      ...(searchValue.value.trim() ? { search: searchValue.value.trim() } : {}),
-      ...(typeof statusFilter.value === 'boolean' ? { isActive: statusFilter.value } : {}),
-      ...params
-    }
-
-    const response = await APIClient.getUsers(requestParams)
-
-    const { items, total, page, size } = response.data.data
-    dataSource.value = items
-    pagination.total = total
-    if (typeof page === 'number') {
-      pagination.current = page
-    }
-    if (typeof size === 'number') {
-      pagination.pageSize = size
-    }
+    const query = { ...sort.value, search: search.value.trim() || undefined }
+    const page = activeFilter.value
+      ? await loadFiltered(query)
+      : await userApi.list({ ...query, page: pagination.current, size: pagination.pageSize })
+    if (request !== lastRequest) return
+    users.value = page.items
+    pagination.total = page.total
   } catch (error) {
-    console.error('Error fetching users:', error)
-    message.error('Lỗi khi tải danh sách người dùng')
+    notifyError(error, 'Lỗi khi tải danh sách người dùng')
   } finally {
-    loading.value = false
+    if (request === lastRequest) loading.value = false
   }
 }
 
-const handleSearch = () => {
+const reloadFromStart = () => {
   pagination.current = 1
-  fetchData()
+  load()
 }
 
-const handleStatusFilter = () => {
-  pagination.current = 1
-  fetchData()
+const handleTableChange = (
+  { current, pageSize }: { current: number; pageSize: number },
+  _filters: unknown,
+  { columnKey, order }: { columnKey?: string; order?: 'ascend' | 'descend' }
+) => {
+  Object.assign(pagination, { current, pageSize })
+  sort.value = order && columnKey
+    ? { sort_field: SORT_FIELDS[columnKey], sort_direction: order === 'ascend' ? 'asc' : 'desc' }
+    : {}
+  load()
 }
 
-const handleTableChange = (paginationData: any, filters: any, sorter: any) => {
-  pagination.current = paginationData.current
-  pagination.pageSize = paginationData.pageSize
-  fetchData({ sorter, filters })
-}
-
-const updateUserStatus = async (record: User) => {
+const toggleActive = async (user: User, isActive: boolean) => {
+  user.statusLoading = true
   try {
-    record.statusLoading = true
-    await APIClient.updateUserStatus(record.id, record.isActive)
-    message.success(`Đã ${record.isActive ? 'kích hoạt' : 'vô hiệu hóa'} người dùng thành công!`)
+    await userApi.setActive(user.id, isActive)
+    user.isActive = isActive
+    message.success(`Đã ${isActive ? 'kích hoạt' : 'vô hiệu hóa'} người dùng thành công!`)
   } catch (error) {
-    console.error('Error updating user status:', error)
-    // Revert the switch state on error
-    record.isActive = !record.isActive
-    message.error('Có lỗi xảy ra khi cập nhật trạng thái người dùng')
+    notifyError(error, 'Có lỗi xảy ra khi cập nhật trạng thái người dùng')
   } finally {
-    record.statusLoading = false
+    user.statusLoading = false
   }
 }
 
-const viewPermissions = (record: User) => {
-  router.push(`/user/permissions?userId=${record.id}`)
-}
-
-
-
-onMounted(() => {
-  fetchData()
-})
+onMounted(load)
 </script>
 
+<template>
+  <PageHeader :title="$t('menu.userList')" description="Quản lý thông tin người dùng trong hệ thống" />
+  <a-card class="surface-card">
+    <div class="table-toolbar">
+      <a-input-search
+        v-model:value="search"
+        class="search-input"
+        :placeholder="`${$t('common.search')} người dùng`"
+        allow-clear
+        @search="reloadFromStart"
+      />
+      <a-select
+        v-model:value="activeFilter"
+        class="status-filter"
+        placeholder="Lọc theo trạng thái"
+        :options="activeOptions"
+        allow-clear
+        @change="reloadFromStart"
+      />
+    </div>
+    <a-table
+      :columns="columns"
+      :data-source="users"
+      :loading="loading"
+      :pagination="pagination"
+      :scroll="{ x: 1000 }"
+      row-key="id"
+      @change="handleTableChange"
+    >
+      <template #bodyCell="{ column, record }">
+        <a-switch
+          v-if="column.key === 'isActive'"
+          :checked="record.isActive"
+          :loading="record.statusLoading"
+          checked-children="Active"
+          un-checked-children="Inactive"
+          @change="toggleActive(record as User, $event as boolean)"
+        />
+        <template v-else-if="column.key === 'createdAt'">{{ formatDateTime(record.createdAt) }}</template>
+        <a-button
+          v-else-if="column.key === 'actions'"
+          type="text"
+          size="small"
+          @click="$router.push({ path: '/user/permissions', query: { userId: record.id } })"
+        >
+          <template #icon><KeyOutlined /></template>
+          Phân quyền
+        </a-button>
+      </template>
+    </a-table>
+  </a-card>
+</template>
+
 <style scoped>
-.user-list {
-  padding: 0;
+.status-filter {
+  width: 180px;
 }
-
-.page-header {
-  margin-bottom: 24px;
-}
-
-.page-header h1 {
-  font-size: 28px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  color: #1890ff;
-}
-
-.page-header p {
-  color: #666;
-  font-size: 16px;
-}
-
-.user-card {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.table-toolbar {
-  margin-bottom: 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-[data-theme="dark"] .user-card {
-  background: #1f1f1f;
-  border-color: #434343;
-}
-
-[data-theme="dark"] .page-header p {
-  color: #ccc;
-}
-</style> 
+</style>

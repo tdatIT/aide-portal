@@ -1,0 +1,32 @@
+{
+  "common": { "id": "ID", "search": "Tìm kiếm", "add": "Thêm mới", "edit": "Chỉnh sửa", "actions": "Hành động", "createdAt": "Ngày tạo" },
+  "menu": {
+    "dashboard": "Trang chủ",
+    "patientManagement": "Quản lý bệnh nhân",
+    "medicalCategories": "Danh mục khám/xét nghiệm",
+    "medicalCases": "Danh sách ca bệnh",
+    "createCase": "Tạo ca bệnh",
+    "caseDetail": "Chi tiết ca bệnh",
+    "editCase": "Cập nhật ca bệnh",
+    "examManagement": "Quản lý kiểm tra",
+    "examExecutions": "Kiểm tra thực hiện",
+    "userManagement": "Quản lý người dùng",
+    "userList": "Danh sách người dùng",
+    "userPermissions": "Phân quyền"
+  },
+  "auth": { "login": "Đăng nhập", "logout": "Đăng xuất", "username": "Tên đăng nhập", "password": "Mật khẩu", "or": "HOẶC" },
+  "dashboard": {
+    "totalUsers": "Tổng số người dùng",
+    "onlineUsers": "Người dùng online",
+    "runningExams": "Lượt kiểm tra đang thực hiện",
+    "newUsers": "Người dùng mới trong tháng"
+  },
+  "categories": {
+    "clinical": "Khám lâm sàng",
+    "paraclinical": "Xét nghiệm cận lâm sàng",
+    "nameVi": "Tên danh mục [VI]",
+    "nameEn": "Tên danh mục [EN]",
+    "description": "Mô tả"
+  },
+  "cases": { "title": "Quản lý ca bệnh", "viewDetail": "Xem chi tiết" }
+}
