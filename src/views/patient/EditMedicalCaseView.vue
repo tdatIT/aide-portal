@@ -257,7 +257,7 @@
           <!-- Tab 5: Chẩn đoán -->
           <a-tab-pane key="diagnosis" tab="Chẩn đoán">
             <a-card title="Thông tin chẩn đoán" class="edit-card">
-              <a-form ref="diagnosisFormRef" :model="diagnosisForm" layout="vertical">
+              <a-form :model="diagnosisForm" layout="vertical">
                 <a-row :gutter="16">
                   <a-col :span="12">
                     <a-form-item name="finalDiagnosis" label="Chẩn đoán cuối cùng">
@@ -391,7 +391,6 @@ const modalFormRules = {
 
 // Form refs
 const profileFormRef = ref()
-const diagnosisFormRef = ref()
 const profileImageUploader = ref()
 const clinicalImageUploaders = ref<any[]>([])
 const paraclinicalImageUploaders = ref<any[]>([])
