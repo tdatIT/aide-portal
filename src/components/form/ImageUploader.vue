@@ -110,6 +110,7 @@ const removeImage = async (image: CaseImage) => {
   position: absolute;
   top: 4px;
   right: 4px;
+  background: #c93c3c;
 }
 
 .upload-button {

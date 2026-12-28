@@ -135,7 +135,7 @@ const OVERVIEW_FIELDS = [
 
 h3 {
   margin-bottom: 16px;
-  color: var(--primary);
+  color: var(--heading);
 }
 
 .diagnosis {

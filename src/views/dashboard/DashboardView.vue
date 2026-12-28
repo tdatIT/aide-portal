@@ -12,10 +12,10 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 const CHART_DAYS = 7
 
 const cards = reactive([
-  { title: 'dashboard.totalUsers', icon: () => TeamOutlined, color: '#1890ff', load: statsApi.totalUsers },
-  { title: 'dashboard.onlineUsers', icon: () => UserOutlined, color: '#52c41a', load: statsApi.onlineUsers },
+  { title: 'dashboard.totalUsers', icon: () => TeamOutlined, color: 'var(--series-total)', load: statsApi.totalUsers },
+  { title: 'dashboard.onlineUsers', icon: () => UserOutlined, color: 'var(--series-completed)', load: statsApi.onlineUsers },
   { title: 'dashboard.runningExams', icon: () => ExperimentOutlined, color: 'var(--purple)', load: statsApi.runningExams },
-  { title: 'dashboard.newUsers', icon: () => PlusOutlined, color: '#fa8c16', load: statsApi.newUsers }
+  { title: 'dashboard.newUsers', icon: () => PlusOutlined, color: 'var(--series-processing)', load: statsApi.newUsers }
 ].map(card => ({ ...card, value: '—' as number | string, loading: true })))
 
 const examDays = ref<ExamDayStats[]>([])

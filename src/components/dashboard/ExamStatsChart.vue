@@ -10,10 +10,10 @@ Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointEle
 const props = defineProps<{ days: ExamDayStats[] }>()
 
 const SERIES = [
-  { label: 'Tổng số', key: 'totalCount', color: '#1890ff' },
-  { label: 'Hoàn thành', key: 'completedCount', color: '#52c41a' },
-  { label: 'Đang thực hiện', key: 'processingCount', color: '#fa8c16' },
-  { label: 'Hết hạn', key: 'expiredCount', color: '#ff4d4f' }
+  { label: 'Tổng số', key: 'totalCount', color: '--series-total' },
+  { label: 'Hoàn thành', key: 'completedCount', color: '--series-completed' },
+  { label: 'Đang thực hiện', key: 'processingCount', color: '--series-processing' },
+  { label: 'Hết hạn', key: 'expiredCount', color: '--series-expired' }
 ] as const
 
 const appStore = useAppStore()
@@ -21,19 +21,23 @@ const { fontSize } = useScreen()
 const canvas = ref<HTMLCanvasElement>()
 let chart: Chart | undefined
 
+const readColor = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
 const buildData = () => ({
   labels: props.days.map(({ date }) => date.slice(5, 10).split('-').reverse().join('/')),
   datasets: SERIES.map(({ label, key, color }) => ({
     label,
     data: props.days.map(day => day[key]),
-    borderColor: color,
-    backgroundColor: color
+    borderColor: readColor(color),
+    backgroundColor: readColor(color),
+    borderWidth: 2,
+    pointRadius: 4
   }))
 })
 
 const buildOptions = (): ChartOptions<'line'> => {
-  const color = appStore.isDark ? 'rgba(255, 255, 255, 0.65)' : '#666'
-  const grid = { color: appStore.isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)' }
+  const color = readColor('--chart-text')
+  const grid = { color: readColor('--chart-grid') }
   const font = { size: fontSize.value - 1 }
   return {
     responsive: true,
@@ -61,6 +65,7 @@ watch(() => props.days, () => {
 })
 
 watch([() => appStore.isDark, fontSize], () => {
+  chart!.data = buildData()
   chart!.options = buildOptions()
   chart!.update()
 })

@@ -47,17 +47,6 @@ test('cỡ chữ đổi theo bề rộng màn hình', async ({ page }) => {
   }
 })
 
-test('chế độ tối: trình soạn thảo, trang lỗi và chữ đen dán từ Word đều đọc được', async ({ page, api }) => {
-  api.db.detail.instruction = '<p><span style="color: rgb(0, 0, 0);">Dán từ Word</span></p>'
-  await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
-  await page.goto('/patient/cases/1')
-  await expect(page.getByText('Dán từ Word')).toHaveCSS('color', 'rgba(255, 255, 255, 0.85)')
-  await page.goto('/patient/cases/1/edit')
-  await expect(page.locator('.ql-toolbar')).toHaveCSS('background-color', 'rgb(31, 31, 31)')
-  await page.goto('/403')
-  await expect(page.locator('.error-page')).toHaveCSS('background-image', 'none')
-})
-
 test('nhãn menu bên trái không bị cắt', async ({ page }) => {
   for (const width of [1200, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 })

@@ -17,7 +17,7 @@ const signInAgain = () => {
     code="403"
     title="Truy cập bị từ chối"
     description="Tài khoản này không có quyền vào trang quản trị. Vui lòng đăng nhập bằng tài khoản khác hoặc liên hệ quản trị viên."
-    color="#ff4d4f"
+    color="var(--danger)"
     background="linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)"
   >
     <a-button size="large" @click="signInAgain">Đăng nhập lại</a-button>

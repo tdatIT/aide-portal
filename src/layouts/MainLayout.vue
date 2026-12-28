@@ -165,14 +165,14 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
   inset: 0 auto 0 0;
   z-index: 1000;
   overflow: hidden auto;
-  box-shadow: 2px 0 6px rgba(0, 21, 41, 0.12);
+  box-shadow: 2px 0 6px var(--shadow);
 }
 
 .sidebar-mask {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.55);
 }
 
 .logo {
@@ -204,7 +204,7 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
   height: 64px;
   padding: 0 var(--space);
   background: var(--bg-surface);
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  box-shadow: 0 1px 4px var(--shadow);
   transition: left 0.2s;
 }
 
@@ -220,7 +220,7 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
 }
 
 .avatar {
-  background: var(--brand);
+  background: #08803a;
 }
 
 .content {
@@ -233,8 +233,12 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
   min-height: calc(100vh - 64px - 2 * var(--space));
   padding: var(--space);
   color: var(--text);
-  background: var(--bg-surface);
+  background: var(--panel);
   border-radius: 8px;
+}
+
+[data-theme='dark'] .content-wrapper {
+  padding: 0;
 }
 
 @media (max-width: 767px) {

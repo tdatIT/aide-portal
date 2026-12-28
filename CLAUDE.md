@@ -42,7 +42,7 @@ npm only; do not add a yarn or pnpm lockfile. There is no linter.
 - **Dates** are shown and bounded in Vietnam time through `src/utils/date.ts`, never `toISOString()` for day boundaries.
 - **Screen tiers** live in `useScreen` (992, 1200, 1440, 2560, 3840 px). It sets the Ant Design font size and `--font-size`; spacing is `--space` in `style.css`. Use these variables instead of fixed sizes.
 - **Tables** get columns, scroll width and size from `useResponsiveTable`; every column needs `width` and `denseWidth`, and must fit from 992 px without sideways scrolling. Row buttons use `RowAction`, which shows only the icon below 1440 px.
-- **Dark mode** uses the variables in `style.css`; never hard-code a light background or text colour. Quill has its own dark rules there.
+- **Dark mode** colours live in `src/theme.ts` (Ant Design tokens) and `src/style.css` (variables); change both together and never hard-code a colour in a component. Text needs a contrast of at least 4.5, which `e2e/dark.spec.ts` checks. Filled buttons use a deeper blue than links. Quill has its own dark rules in `style.css`.
 - **Text** is Vietnamese first. The shell, titles and some labels are in `src/locales`; most page text is still Vietnamese only.
 
 ## Backend behaviour the UI works around

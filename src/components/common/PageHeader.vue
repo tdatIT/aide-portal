@@ -18,7 +18,7 @@ h1 {
   margin-bottom: 8px;
   font-size: calc(var(--font-size) * 2);
   font-weight: 600;
-  color: var(--primary);
+  color: var(--heading);
 }
 
 p {

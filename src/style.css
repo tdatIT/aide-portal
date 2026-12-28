@@ -10,17 +10,39 @@
   --primary: #1890ff;
   --brand: #00a63e;
   --purple: #722ed1;
+  --heading: var(--primary);
+  --panel: var(--bg-surface);
+  --shadow: rgba(0, 21, 41, 0.1);
+  --danger: #ff4d4f;
+  --series-total: #1890ff;
+  --series-completed: #52c41a;
+  --series-processing: #fa8c16;
+  --series-expired: #ff4d4f;
+  --chart-text: #666;
+  --chart-grid: rgba(0, 0, 0, 0.1);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-page: #000;
-  --bg-surface: #141414;
-  --bg-muted: #1f1f1f;
-  --border: #434343;
-  --text: rgba(255, 255, 255, 0.85);
-  --text-secondary: rgba(255, 255, 255, 0.6);
-  --purple: #b37feb;
+  --bg-page: #12161c;
+  --bg-surface: #1c222b;
+  --bg-muted: #252c37;
+  --border: #3a4454;
+  --text: #e8ecf1;
+  --text-secondary: #b4bdc9;
+  --primary: #6cb4ff;
+  --brand: #5fd49a;
+  --purple: #b9a4ff;
+  --heading: var(--text);
+  --panel: transparent;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --danger: #ff8f8f;
+  --series-total: #3987e5;
+  --series-completed: #199e70;
+  --series-processing: #c98500;
+  --series-expired: #d55181;
+  --chart-text: #b4bdc9;
+  --chart-grid: #303947;
 }
 
 * {
@@ -46,7 +68,7 @@ p {
 
 .surface-card.ant-card {
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px var(--shadow);
 }
 
 .surface-card.ant-card > .ant-card-head {
@@ -88,9 +110,38 @@ p {
   margin-bottom: 0;
 }
 
+/* Tags: tinted fill, bright ink, no outline, so they stand out on a card without glowing. */
+[data-theme='dark'] .ant-tag {
+  --tag-ink: var(--text-secondary);
+  color: var(--tag-ink);
+  background: color-mix(in srgb, var(--tag-ink) 18%, transparent);
+  border-color: transparent;
+}
+
+[data-theme='dark'] .ant-tag-blue {
+  --tag-ink: #8cc4ff;
+}
+
+[data-theme='dark'] .ant-tag-green {
+  --tag-ink: #6fdca6;
+}
+
+[data-theme='dark'] .ant-tag-gold,
+[data-theme='dark'] .ant-tag-orange {
+  --tag-ink: #f2bd5a;
+}
+
+[data-theme='dark'] .ant-tag-red {
+  --tag-ink: #ff9d9d;
+}
+
+[data-theme='dark'] .ant-statistic-content-value {
+  color: var(--text);
+}
+
 /* Quill ships light colours only. */
 [data-theme='dark'] .ql-snow {
-  --quill-ink: rgba(255, 255, 255, 0.75);
+  --quill-ink: var(--text-secondary);
 }
 
 [data-theme='dark'] .ql-snow .ql-stroke {
@@ -119,6 +170,15 @@ p {
   border-color: var(--border);
 }
 
+[data-theme='dark'] .ql-toolbar.ql-snow .ql-expanded :is(.ql-picker-label, .ql-picker-options) {
+  border-color: var(--border);
+}
+
+[data-theme='dark'] .ql-snow .ql-editor .ql-code-block-container {
+  color: var(--text);
+  background: var(--bg-muted);
+}
+
 [data-theme='dark'] .ql-snow a {
   color: var(--primary);
 }
@@ -136,6 +196,23 @@ p {
   [style*='background-color: #fff'], [style*='background-color:#fff']
 ) {
   background-color: transparent !important;
+}
+
+/* The editor's own dark ink colours, lifted to read on a dark page. */
+[data-theme='dark'] .ql-editor :is([style^='color: rgb(230, 0, 0)'], [style*='; color: rgb(230, 0, 0)']) {
+  color: #ff8f8f !important;
+}
+
+[data-theme='dark'] .ql-editor :is([style^='color: rgb(0, 102, 204)'], [style*='; color: rgb(0, 102, 204)']) {
+  color: #6cb4ff !important;
+}
+
+[data-theme='dark'] .ql-editor :is([style^='color: rgb(0, 138, 0)'], [style*='; color: rgb(0, 138, 0)']) {
+  color: #5fd49a !important;
+}
+
+[data-theme='dark'] .ql-editor :is([style^='color: rgb(153, 51, 255)'], [style*='; color: rgb(153, 51, 255)']) {
+  color: #b9a4ff !important;
 }
 
 @media (min-width: 992px) and (max-width: 1199.98px) {
