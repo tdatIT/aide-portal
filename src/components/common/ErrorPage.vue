@@ -3,7 +3,7 @@ defineProps<{ code: string; title: string; description: string; color: string; b
 </script>
 
 <template>
-  <main class="error-page" :style="{ background }">
+  <main class="error-page" :style="{ '--light-background': background }">
     <div class="error-code" :style="{ color }">{{ code }}</div>
     <h1>{{ title }}</h1>
     <p>{{ description }}</p>
@@ -23,7 +23,12 @@ defineProps<{ code: string; title: string; description: string; color: string; b
   min-height: 100vh;
   padding: 20px;
   text-align: center;
-  color: #333;
+  color: var(--text);
+  background: var(--light-background);
+}
+
+[data-theme='dark'] .error-page {
+  background: var(--bg-page);
 }
 
 .error-code {

@@ -182,6 +182,6 @@ const submitExamination = async () => {
 
 <style scoped>
 .steps {
-  margin-bottom: 24px;
+  margin-bottom: var(--space);
 }
 </style>

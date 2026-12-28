@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { userApi, type UserQuery } from '@/api/users'
 import PageHeader from '@/components/common/PageHeader.vue'
+import RowAction from '@/components/common/RowAction.vue'
 import { usePagination } from '@/composables/usePagination'
+import { useResponsiveTable } from '@/composables/useResponsiveTable'
 import type { Page, User } from '@/types'
 import { formatDateTime } from '@/utils/date'
 import { notifyError } from '@/utils/notify'
@@ -20,14 +22,14 @@ const pagination = usePagination('người dùng')
 
 const activeOptions = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]
 
-const columns = [
-  { title: 'ID', dataIndex: 'id', key: 'id', width: 190 },
-  { title: 'Họ và tên', dataIndex: 'fullname', key: 'fullname', width: 170, sorter: true },
-  { title: 'Email', dataIndex: 'email', key: 'email', width: 210, sorter: true },
-  { title: 'Trạng thái', key: 'isActive', width: 120 },
-  { title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 170, sorter: true },
-  { title: 'Hành động', key: 'actions', width: 140, fixed: 'right' }
-]
+const { columns, scroll, size } = useResponsiveTable([
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 190, denseWidth: 155 },
+  { title: 'Họ và tên', dataIndex: 'fullname', key: 'fullname', width: 180, denseWidth: 150, sorter: true },
+  { title: 'Email', dataIndex: 'email', key: 'email', width: 220, denseWidth: 190, sorter: true },
+  { title: 'Trạng thái', key: 'isActive', width: 120, denseWidth: 100 },
+  { title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 170, denseWidth: 125, sorter: true },
+  { title: 'Hành động', key: 'actions', width: 140, denseWidth: 85, fixed: 'right' }
+])
 
 // The API has no status filter, so the matching users are filtered here.
 const loadFiltered = async (query: UserQuery): Promise<Page<User>> => {
@@ -113,7 +115,8 @@ onMounted(load)
       :data-source="users"
       :loading="loading"
       :pagination="pagination"
-      :scroll="{ x: 1000 }"
+      :scroll="scroll"
+      :size="size"
       row-key="id"
       @change="handleTableChange"
     >
@@ -127,15 +130,12 @@ onMounted(load)
           @change="toggleActive(record as User, $event as boolean)"
         />
         <template v-else-if="column.key === 'createdAt'">{{ formatDateTime(record.createdAt) }}</template>
-        <a-button
+        <RowAction
           v-else-if="column.key === 'actions'"
-          type="text"
-          size="small"
+          label="Phân quyền"
+          :icon="KeyOutlined"
           @click="$router.push({ path: '/user/permissions', query: { userId: record.id } })"
-        >
-          <template #icon><KeyOutlined /></template>
-          Phân quyền
-        </a-button>
+        />
       </template>
     </a-table>
   </a-card>

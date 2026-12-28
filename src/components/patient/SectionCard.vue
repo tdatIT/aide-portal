@@ -27,11 +27,11 @@ defineEmits<{ add: [] }>()
 
 <style scoped>
 .section-card {
-  margin-bottom: 24px;
+  margin-bottom: var(--space);
 }
 
 .section-icon {
-  font-size: 18px;
+  font-size: calc(var(--font-size) * 1.3);
   color: var(--primary);
 }
 

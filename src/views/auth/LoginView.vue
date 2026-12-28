@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { authApi } from '@/api/auth'
+import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import type { AuthData } from '@/types'
 import { LockOutlined, UserOutlined } from '@ant-design/icons-vue'
@@ -24,6 +25,7 @@ const GOOGLE_SCRIPT = 'https://accounts.google.com/gsi/client'
 
 const route = useRoute()
 const router = useRouter()
+const appStore = useAppStore()
 const authStore = useAuthStore()
 
 const form = reactive({ username: '', password: '' })
@@ -73,7 +75,7 @@ const renderGoogleButton = () => {
   const identity = window.google?.accounts?.id
   if (!identity || !googleButton.value) return
   identity.initialize({ client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID, callback: handleGoogleCredential })
-  identity.renderButton(googleButton.value, { theme: 'outline', size: 'large', text: 'signin_with' })
+  identity.renderButton(googleButton.value, { theme: appStore.isDark ? 'filled_black' : 'outline', size: 'large', text: 'signin_with' })
 }
 
 onMounted(() => {

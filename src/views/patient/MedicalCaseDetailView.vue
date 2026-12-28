@@ -38,7 +38,7 @@ const OVERVIEW_FIELDS = [
         </template>
       </a-page-header>
 
-      <a-row :gutter="[24, 24]">
+      <a-row :gutter="[16, 16]">
         <a-col :xs="24" :xl="8">
           <a-card title="Thông tin ca bệnh" class="surface-card info-card">
             <h3>{{ caseData.name }}</h3>
@@ -126,7 +126,7 @@ const OVERVIEW_FIELDS = [
 
 <style scoped>
 .page-header {
-  padding: 0 0 24px;
+  padding: 0 0 var(--space);
 }
 
 .info-card {

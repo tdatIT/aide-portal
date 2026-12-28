@@ -26,7 +26,7 @@ npm only; do not add a yarn or pnpm lockfile. There is no linter.
 | `src/api` | `http.ts` (axios client, token refresh, paging helpers) and one file per domain |
 | `src/components/common`, `form` | Reusable pieces with no domain knowledge |
 | `src/components/patient`, `exam`, `dashboard` | Domain pieces shared by views |
-| `src/composables` | `usePagination`, `useCategories`, `useCaseDetail` |
+| `src/composables` | `usePagination`, `useCategories`, `useCaseDetail`, `useScreen`, `useResponsiveTable` |
 | `src/constants/case.ts` | Labels and colours for status, language, gender; result kinds |
 | `src/utils` | Session storage, dates, error messages, search, Excel export |
 | `src/views` | One component per route, lazy loaded in `src/router` |
@@ -40,6 +40,9 @@ npm only; do not add a yarn or pnpm lockfile. There is no linter.
 - **Draft lists** use the draft's `key`, not the index, or images end up on the wrong item.
 - **Saving one item in the edit page** must not reload the others; that would drop unsaved edits.
 - **Dates** are shown and bounded in Vietnam time through `src/utils/date.ts`, never `toISOString()` for day boundaries.
+- **Screen tiers** live in `useScreen` (992, 1200, 1440, 2560, 3840 px). It sets the Ant Design font size and `--font-size`; spacing is `--space` in `style.css`. Use these variables instead of fixed sizes.
+- **Tables** get columns, scroll width and size from `useResponsiveTable`; every column needs `width` and `denseWidth`, and must fit from 992 px without sideways scrolling. Row buttons use `RowAction`, which shows only the icon below 1440 px.
+- **Dark mode** uses the variables in `style.css`; never hard-code a light background or text colour. Quill has its own dark rules there.
 - **Text** is Vietnamese first. The shell, titles and some labels are in `src/locales`; most page text is still Vietnamese only.
 
 ## Backend behaviour the UI works around

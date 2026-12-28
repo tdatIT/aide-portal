@@ -1,4 +1,6 @@
 :root {
+  --font-size: 14px;
+  --space: 24px;
   --bg-page: #f0f2f5;
   --bg-surface: #fff;
   --bg-muted: #fafafa;
@@ -7,6 +9,7 @@
   --text-secondary: #666;
   --primary: #1890ff;
   --brand: #00a63e;
+  --purple: #722ed1;
 }
 
 [data-theme='dark'] {
@@ -17,6 +20,7 @@
   --border: #434343;
   --text: rgba(255, 255, 255, 0.85);
   --text-secondary: rgba(255, 255, 255, 0.6);
+  --purple: #b37feb;
 }
 
 * {
@@ -27,6 +31,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  font-size: var(--font-size);
   line-height: 1.5;
   color: var(--text);
   background: var(--bg-page);
@@ -42,6 +47,14 @@ p {
 .surface-card.ant-card {
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.surface-card.ant-card > .ant-card-head {
+  padding-inline: var(--space);
+}
+
+.surface-card.ant-card > .ant-card-body {
+  padding: var(--space);
 }
 
 .table-toolbar {
@@ -65,7 +78,7 @@ p {
 
 .result-item {
   margin-bottom: 20px;
-  padding: 20px;
+  padding: var(--space);
   background: var(--bg-muted);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -73,6 +86,68 @@ p {
 
 .result-item:last-child {
   margin-bottom: 0;
+}
+
+/* Quill ships light colours only. */
+[data-theme='dark'] .ql-snow {
+  --quill-ink: rgba(255, 255, 255, 0.75);
+}
+
+[data-theme='dark'] .ql-snow .ql-stroke {
+  stroke: var(--quill-ink);
+}
+
+[data-theme='dark'] .ql-snow .ql-fill {
+  fill: var(--quill-ink);
+}
+
+[data-theme='dark'] .ql-snow .ql-picker {
+  color: var(--quill-ink);
+}
+
+[data-theme='dark'] .ql-snow .ql-picker-options,
+[data-theme='dark'] .ql-snow .ql-tooltip {
+  color: var(--text);
+  background: var(--bg-muted);
+  border-color: var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme='dark'] .ql-snow .ql-tooltip input[type='text'] {
+  color: var(--text);
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+[data-theme='dark'] .ql-snow a {
+  color: var(--primary);
+}
+
+/* Text pasted from Word carries black ink and white paper, unreadable on a dark page. */
+[data-theme='dark'] .ql-editor :is(
+  [style*='color: rgb(0, 0, 0)'], [style*='color:rgb(0,0,0)'], [style*='color: black'], [style*='color:black'],
+  [style*='color:#000'], [style*='color: #000'], [style*='color: rgb(34, 34, 34)'], [style*='color: rgb(51, 51, 51)']
+) {
+  color: inherit !important;
+}
+
+[data-theme='dark'] .ql-editor :is(
+  [style*='background-color: rgb(255, 255, 255)'], [style*='background-color: white'],
+  [style*='background-color: #fff'], [style*='background-color:#fff']
+) {
+  background-color: transparent !important;
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  :root {
+    --space: 12px;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1535.98px) {
+  :root {
+    --space: 16px;
+  }
 }
 
 @media (max-width: 767px) {

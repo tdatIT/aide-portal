@@ -17,6 +17,7 @@ const safeHtml = computed(() => DOMPurify.sanitize(props.html || 'N/A'))
 .rich-text {
   height: auto;
   padding: 0;
+  font-size: var(--font-size);
   overflow-wrap: anywhere;
 }
 

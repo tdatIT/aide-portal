@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { categoryApi } from '@/api/categories'
 import { usePagination } from '@/composables/usePagination'
+import { useResponsiveTable } from '@/composables/useResponsiveTable'
 import type { Category, CategoryPayload, ResultKind } from '@/types'
 import { formatDateTime } from '@/utils/date'
 import { isFormInvalid, notifyError } from '@/utils/notify'
@@ -32,22 +33,22 @@ const visibleCategories = computed(() =>
   categories.value.filter(({ nameVi, nameEn, description }) => matchesSearch(search.value, nameVi, nameEn, description))
 )
 
-const columns = computed(() => [
-  { title: t('common.id'), dataIndex: 'id', key: 'id', width: 80 },
+const { columns, scroll, size } = useResponsiveTable(() => [
+  { title: t('common.id'), dataIndex: 'id', key: 'id', width: 70, denseWidth: 50 },
   {
-    title: t('categories.nameVi'), dataIndex: 'nameVi', key: 'nameVi', width: 250,
+    title: t('categories.nameVi'), dataIndex: 'nameVi', key: 'nameVi', width: 235, denseWidth: 190,
     sorter: (a: Category, b: Category) => a.nameVi.localeCompare(b.nameVi, 'vi')
   },
   {
-    title: t('categories.nameEn'), dataIndex: 'nameEn', key: 'nameEn', width: 250,
+    title: t('categories.nameEn'), dataIndex: 'nameEn', key: 'nameEn', width: 235, denseWidth: 190,
     sorter: (a: Category, b: Category) => a.nameEn.localeCompare(b.nameEn)
   },
-  { title: t('categories.description'), dataIndex: 'description', key: 'description', width: 250 },
+  { title: t('categories.description'), dataIndex: 'description', key: 'description', width: 235, denseWidth: 185 },
   {
-    title: t('common.createdAt'), dataIndex: 'createdAt', key: 'createdAt', width: 180,
+    title: t('common.createdAt'), dataIndex: 'createdAt', key: 'createdAt', width: 170, denseWidth: 125,
     sorter: (a: Category, b: Category) => a.createdAt.localeCompare(b.createdAt)
   },
-  { title: t('common.actions'), key: 'actions', width: 120, fixed: 'right' }
+  { title: t('common.actions'), key: 'actions', width: 115, denseWidth: 80, fixed: 'right' }
 ])
 
 const load = async () => {
@@ -128,18 +129,19 @@ onMounted(load)
       :data-source="visibleCategories"
       :loading="loading"
       :pagination="{ ...pagination, total: visibleCategories.length }"
-      :scroll="{ x: 1100 }"
+      :scroll="scroll"
+      :size="size"
       row-key="id"
       @change="handleTableChange"
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'createdAt'">{{ formatDateTime(record.createdAt) }}</template>
-        <a-space v-else-if="column.key === 'actions'">
-          <a-button type="text" size="small" aria-label="Chỉnh sửa" @click="openModal(record as Category)">
+        <a-space v-else-if="column.key === 'actions'" :size="4">
+          <a-button type="text" size="small" aria-label="Chỉnh sửa" title="Chỉnh sửa" @click="openModal(record as Category)">
             <template #icon><EditOutlined /></template>
           </a-button>
           <a-popconfirm title="Bạn có chắc chắn muốn xóa?" @confirm="remove(record.id)">
-            <a-button type="text" danger size="small" aria-label="Xóa">
+            <a-button type="text" danger size="small" aria-label="Xóa" title="Xóa">
               <template #icon><DeleteOutlined /></template>
             </a-button>
           </a-popconfirm>

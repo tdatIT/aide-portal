@@ -120,7 +120,7 @@ onMounted(loadRoles)
       </div>
       <a-checkbox-group v-model:value="selectedRoleIds" class="roles">
         <a-row :gutter="[16, 12]">
-          <a-col v-for="role in roles" :key="role.id" :xs="24" :md="12">
+          <a-col v-for="role in roles" :key="role.id" :xs="24" :md="12" :xl="8" :xxl="6">
             <a-checkbox :value="role.id">
               <strong>{{ role.name }}</strong>
               <div class="role-description">{{ role.description }}</div>
@@ -138,7 +138,7 @@ onMounted(loadRoles)
 }
 
 .role-description {
-  font-size: 12px;
+  font-size: max(12px, calc(var(--font-size) - 2px));
   color: var(--text-secondary);
 }
 </style>

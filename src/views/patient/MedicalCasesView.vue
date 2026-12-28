@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { caseApi } from '@/api/cases'
 import PageHeader from '@/components/common/PageHeader.vue'
+import RowAction from '@/components/common/RowAction.vue'
 import { usePagination } from '@/composables/usePagination'
+import { useResponsiveTable } from '@/composables/useResponsiveTable'
 import { CASE_STATUSES, LANGUAGES } from '@/constants/case'
 import type { CaseListItem } from '@/types'
 import { formatDateTime } from '@/utils/date'
@@ -27,40 +29,40 @@ const toFilters = (labels: Record<string, { text: string }>) =>
   Object.entries(labels).map(([value, { text }]) => ({ value, text }))
 
 const activeColumns = [
-  { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
-  { title: 'Tên ca bệnh', dataIndex: 'name', key: 'name', width: 210 },
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 50, denseWidth: 45 },
+  { title: 'Tên ca bệnh', dataIndex: 'name', key: 'name', width: 190, denseWidth: 195 },
   {
-    title: 'Ngôn ngữ', dataIndex: 'language', key: 'language', width: 130,
+    title: 'Ngôn ngữ', dataIndex: 'language', key: 'language', width: 125, denseWidth: 105,
     filters: toFilters(LANGUAGES),
     onFilter: (value: string, record: CaseListItem) => record.language === value
   },
   {
-    title: 'Lượt TH', dataIndex: 'requestCount', key: 'requestCount', width: 110,
+    title: 'Lượt TH', dataIndex: 'requestCount', key: 'requestCount', width: 105, denseWidth: 85,
     sorter: (a: CaseListItem, b: CaseListItem) => a.requestCount - b.requestCount
   },
   {
-    title: 'Trạng thái', dataIndex: 'status', key: 'status', width: 165,
+    title: 'Trạng thái', dataIndex: 'status', key: 'status', width: 160, denseWidth: 130,
     filters: toFilters(CASE_STATUSES),
     onFilter: (value: string, record: CaseListItem) => record.status === value
   },
   {
-    title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 180,
+    title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 170, denseWidth: 125,
     sorter: (a: CaseListItem, b: CaseListItem) => a.createdAt.localeCompare(b.createdAt)
   },
-  { title: 'Hành động', key: 'actions', width: 275, fixed: 'right' }
+  { title: 'Hành động', key: 'actions', width: 265, denseWidth: 120, fixed: 'right' }
 ]
 
 const deletedColumns = [
   ...activeColumns.filter(({ key }) => ['id', 'name', 'language', 'requestCount'].includes(key)),
   {
-    title: 'Ngày xóa', dataIndex: 'deletedAt', key: 'deletedAt', width: 180,
+    title: 'Ngày xóa', dataIndex: 'deletedAt', key: 'deletedAt', width: 170, denseWidth: 130,
     sorter: (a: CaseListItem, b: CaseListItem) => (a.deletedAt ?? '').localeCompare(b.deletedAt ?? '')
   },
-  { title: 'Người xóa', dataIndex: 'updatedBy', key: 'updatedBy', width: 200 },
-  { title: 'Hành động', key: 'actions', width: 150, fixed: 'right' }
+  { title: 'Người xóa', dataIndex: 'updatedBy', key: 'updatedBy', width: 190, denseWidth: 150 },
+  { title: 'Hành động', key: 'actions', width: 140, denseWidth: 85, fixed: 'right' }
 ]
 
-const columns = computed(() => (view.value === 'deleted' ? deletedColumns : activeColumns))
+const { columns, scroll, size } = useResponsiveTable(() => (view.value === 'deleted' ? deletedColumns : activeColumns))
 
 const load = async () => {
   const requested = view.value
@@ -144,7 +146,8 @@ onMounted(load)
       :data-source="visibleCases"
       :loading="loading"
       :pagination="{ ...pagination, total: undefined }"
-      :scroll="{ x: view === 'deleted' ? 1040 : 1130 }"
+      :scroll="scroll"
+      :size="size"
       row-key="id"
       @change="handleTableChange"
     >
@@ -163,24 +166,15 @@ onMounted(load)
         </a-tag>
         <template v-else-if="column.key === 'createdAt'">{{ formatDateTime(record.createdAt) }}</template>
         <template v-else-if="column.key === 'deletedAt'">{{ formatDateTime(record.deletedAt) }}</template>
-        <a-button
+        <RowAction
           v-else-if="column.key === 'actions' && view === 'deleted'"
-          type="text"
-          size="small"
+          label="Khôi phục"
+          :icon="UndoOutlined"
           @click="restoreCase(record as CaseListItem)"
-        >
-          <template #icon><UndoOutlined /></template>
-          Khôi phục
-        </a-button>
-        <a-space v-else-if="column.key === 'actions'">
-          <a-button type="text" size="small" @click="$router.push(`/patient/cases/${record.id}`)">
-            <template #icon><EyeOutlined /></template>
-            {{ $t('cases.viewDetail') }}
-          </a-button>
-          <a-button type="text" size="small" @click="$router.push(`/patient/cases/${record.id}/edit`)">
-            <template #icon><EditOutlined /></template>
-            {{ $t('common.edit') }}
-          </a-button>
+        />
+        <a-space v-else-if="column.key === 'actions'" :size="4">
+          <RowAction :label="$t('cases.viewDetail')" :icon="EyeOutlined" @click="$router.push(`/patient/cases/${record.id}`)" />
+          <RowAction :label="$t('common.edit')" :icon="EditOutlined" @click="$router.push(`/patient/cases/${record.id}/edit`)" />
           <a-popconfirm
             title="Xóa ca bệnh này?"
             description="Sinh viên sẽ không thấy ca này nữa. Kết quả thi cũ vẫn giữ nguyên và bạn có thể khôi phục."
@@ -189,7 +183,7 @@ onMounted(load)
             :overlay-style="{ maxWidth: '320px' }"
             @confirm="removeCase(record as CaseListItem)"
           >
-            <a-button type="text" danger size="small" aria-label="Xóa">
+            <a-button type="text" danger size="small" aria-label="Xóa" title="Xóa">
               <template #icon><DeleteOutlined /></template>
             </a-button>
           </a-popconfirm>

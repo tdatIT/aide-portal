@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { examApi, type DateRange } from '@/api/exams'
 import PageHeader from '@/components/common/PageHeader.vue'
+import RowAction from '@/components/common/RowAction.vue'
 import ExamDetailModal from '@/components/exam/ExamDetailModal.vue'
 import { usePagination } from '@/composables/usePagination'
+import { useResponsiveTable } from '@/composables/useResponsiveTable'
 import type { ExamSession } from '@/types'
 import { formatDateTime, toLocalTime } from '@/utils/date'
 import { exportExams, getExamStatus, getOverallScore } from '@/utils/exam'
@@ -19,15 +21,15 @@ const range = ref<[Dayjs, Dayjs] | null>(null)
 const selectedExam = ref<ExamSession | null>(null)
 const pagination = usePagination('lượt kiểm tra', 15)
 
-const columns = [
-  { title: 'SessionID', dataIndex: 'sessId', key: 'sessId', width: 165 },
-  { title: 'PatientID', dataIndex: 'patientId', key: 'patientId', width: 100 },
-  { title: 'Email', dataIndex: 'username', key: 'username', width: 210 },
-  { title: 'Bắt đầu', key: 'startedAt', width: 165 },
-  { title: 'Trạng thái', key: 'status', width: 120 },
-  { title: 'Điểm tổng', key: 'overallScore', width: 110 },
-  { title: 'Hành động', key: 'actions', width: 120, fixed: 'right' }
-]
+const { columns, scroll, size } = useResponsiveTable([
+  { title: 'SessionID', dataIndex: 'sessId', key: 'sessId', width: 175, denseWidth: 160 },
+  { title: 'PatientID', dataIndex: 'patientId', key: 'patientId', width: 100, denseWidth: 80 },
+  { title: 'Email', dataIndex: 'username', key: 'username', width: 220, denseWidth: 180 },
+  { title: 'Bắt đầu', key: 'startedAt', width: 165, denseWidth: 125 },
+  { title: 'Trạng thái', key: 'status', width: 120, denseWidth: 105 },
+  { title: 'Điểm tổng', key: 'overallScore', width: 110, denseWidth: 85 },
+  { title: 'Hành động', key: 'actions', width: 120, denseWidth: 85, fixed: 'right' }
+])
 
 // The API compares timestamps with midnight of to_date, so the day after is sent to include the last day.
 const getDateRange = (): DateRange =>
@@ -107,7 +109,8 @@ onMounted(load)
       :data-source="exams"
       :loading="loading"
       :pagination="pagination"
-      :scroll="{ x: 980 }"
+      :scroll="scroll"
+      :size="size"
       row-key="sessId"
       @change="handleTableChange"
     >
@@ -117,10 +120,12 @@ onMounted(load)
         </a-tag>
         <template v-else-if="column.key === 'overallScore'">{{ getOverallScore(record as ExamSession).toFixed(2) }}</template>
         <template v-else-if="column.key === 'startedAt'">{{ formatDateTime(record.startedAt) }}</template>
-        <a-button v-else-if="column.key === 'actions'" type="text" size="small" @click="selectedExam = record as ExamSession">
-          <template #icon><EyeOutlined /></template>
-          Chi tiết
-        </a-button>
+        <RowAction
+          v-else-if="column.key === 'actions'"
+          label="Chi tiết"
+          :icon="EyeOutlined"
+          @click="selectedExam = record as ExamSession"
+        />
       </template>
     </a-table>
   </a-card>

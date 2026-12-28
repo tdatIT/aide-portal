@@ -11,18 +11,18 @@ defineProps<{ title: string; description?: string }>()
 
 <style scoped>
 .page-header {
-  margin-bottom: 24px;
+  margin-bottom: var(--space);
 }
 
 h1 {
   margin-bottom: 8px;
-  font-size: 28px;
+  font-size: calc(var(--font-size) * 2);
   font-weight: 600;
   color: var(--primary);
 }
 
 p {
-  font-size: 16px;
+  font-size: calc(var(--font-size) * 1.15);
   color: var(--text-secondary);
 }
 

@@ -14,7 +14,7 @@ const CHART_DAYS = 7
 const cards = reactive([
   { title: 'dashboard.totalUsers', icon: () => TeamOutlined, color: '#1890ff', load: statsApi.totalUsers },
   { title: 'dashboard.onlineUsers', icon: () => UserOutlined, color: '#52c41a', load: statsApi.onlineUsers },
-  { title: 'dashboard.runningExams', icon: () => ExperimentOutlined, color: '#722ed1', load: statsApi.runningExams },
+  { title: 'dashboard.runningExams', icon: () => ExperimentOutlined, color: 'var(--purple)', load: statsApi.runningExams },
   { title: 'dashboard.newUsers', icon: () => PlusOutlined, color: '#fa8c16', load: statsApi.newUsers }
 ].map(card => ({ ...card, value: '—' as number | string, loading: true })))
 
@@ -65,7 +65,7 @@ onBeforeUnmount(() => clearInterval(timer))
 <template>
   <PageHeader :title="$t('menu.dashboard')" :description="clock" />
   <a-row :gutter="[16, 16]">
-    <a-col v-for="card in cards" :key="card.title" :xs="24" :sm="12" :xl="6">
+    <a-col v-for="card in cards" :key="card.title" :xs="24" :sm="12" :lg="6">
       <a-card class="surface-card" :loading="card.loading">
         <a-statistic :title="$t(card.title)" :value="card.value" :value-style="{ color: card.color }">
           <template #prefix><component :is="card.icon()" /></template>

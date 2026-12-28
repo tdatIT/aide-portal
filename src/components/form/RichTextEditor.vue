@@ -68,7 +68,7 @@ watch(model, html => {
   border: none;
   border-bottom: 1px solid var(--border);
   border-radius: 6px 6px 0 0;
-  background: #fafafa;
+  background: var(--bg-muted);
 }
 
 :deep(.ql-container) {
@@ -77,7 +77,7 @@ watch(model, html => {
 
 :deep(.ql-editor) {
   min-height: 200px;
-  font-size: 14px;
+  font-size: var(--font-size);
   line-height: 1.5;
 }
 

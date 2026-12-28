@@ -118,7 +118,7 @@ const removeImage = async (image: CaseImage) => {
 
 .upload-hint {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: max(12px, calc(var(--font-size) - 2px));
   color: var(--text-secondary);
 }
 </style>

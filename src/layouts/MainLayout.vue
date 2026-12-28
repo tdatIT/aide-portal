@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useScreen } from '@/composables/useScreen'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import type { Language } from '@/types'
@@ -10,7 +11,6 @@ import { computed, h, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-const SIDER_WIDTH = 240
 const COLLAPSED_WIDTH = 80
 
 const { t } = useI18n()
@@ -19,8 +19,8 @@ const router = useRouter()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 
-const isMobile = ref(window.matchMedia('(max-width: 991.98px)').matches)
-const isCollapsed = ref(isMobile.value)
+const { isMobile, isCompact, isDense, isWide, fontSize } = useScreen()
+const isCollapsed = ref(isCompact.value)
 const openKeys = ref<string[]>([])
 
 const menuItems = computed(() => [
@@ -52,17 +52,18 @@ const menuItems = computed(() => [
 ])
 
 const selectedKeys = computed(() => (route.meta.menu ? [route.meta.menu] : []))
+const siderWidth = computed(() => {
+  if (isWide.value) return fontSize.value * 18
+  return isDense.value ? 232 : 248
+})
 const collapsedWidth = computed(() => (isMobile.value ? 0 : COLLAPSED_WIDTH))
 const contentOffset = computed(() => {
   if (isMobile.value) return '0px'
-  return `${isCollapsed.value ? COLLAPSED_WIDTH : SIDER_WIDTH}px`
+  return `${isCollapsed.value ? COLLAPSED_WIDTH : siderWidth.value}px`
 })
 const displayName = computed(() => authStore.user?.fullName || authStore.user?.username || 'Admin')
 
-const handleBreakpoint = (isBelow: boolean) => {
-  isMobile.value = isBelow
-  isCollapsed.value = isBelow
-}
+watch([isMobile, isCompact], () => (isCollapsed.value = isCompact.value))
 
 const handleMenuClick = ({ key }: { key: string }) => {
   router.push(key)
@@ -86,19 +87,17 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
     <a-layout-sider
       v-model:collapsed="isCollapsed"
       class="sidebar"
-      :theme="appStore.isDark ? 'dark' : 'light'"
-      :width="SIDER_WIDTH"
+      theme="light"
+      :width="siderWidth"
       :collapsed-width="collapsedWidth"
       :trigger="null"
-      breakpoint="lg"
       collapsible
-      @breakpoint="handleBreakpoint"
     >
       <div class="logo">{{ isCollapsed ? 'AIDE' : 'AIDE Admin Portal' }}</div>
       <a-menu
         v-model:open-keys="openKeys"
         mode="inline"
-        :theme="appStore.isDark ? 'dark' : 'light'"
+        :inline-indent="16"
         :selected-keys="selectedKeys"
         :items="menuItems"
         @click="handleMenuClick"
@@ -182,10 +181,15 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
   justify-content: center;
   height: 64px;
   overflow: hidden;
-  font-size: 20px;
+  font-size: calc(var(--font-size) * 1.4);
   font-weight: 600;
   white-space: nowrap;
   color: var(--brand);
+}
+
+.sidebar :deep(.ant-menu-sub .ant-menu-item) {
+  padding-right: 4px;
+  font-size: calc(var(--font-size) - 1px);
 }
 
 .header {
@@ -198,7 +202,7 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
   align-items: center;
   gap: 8px;
   height: 64px;
-  padding: 0 24px;
+  padding: 0 var(--space);
   background: var(--bg-surface);
   box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
   transition: left 0.2s;
@@ -221,13 +225,13 @@ watch([() => route.meta.menu, isCollapsed], ([menu, collapsed]) => {
 
 .content {
   margin: 64px 0 0 var(--content-offset);
-  padding: 24px;
+  padding: var(--space);
   transition: margin-left 0.2s;
 }
 
 .content-wrapper {
-  min-height: calc(100vh - 112px);
-  padding: 24px;
+  min-height: calc(100vh - 64px - 2 * var(--space));
+  padding: var(--space);
   color: var(--text);
   background: var(--bg-surface);
   border-radius: 8px;
