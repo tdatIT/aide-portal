@@ -7,13 +7,18 @@ import type { CaseListItem } from '@/types'
 import { formatDateTime } from '@/utils/date'
 import { notifyError } from '@/utils/notify'
 import { matchesSearch } from '@/utils/text'
-import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons-vue'
+import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined, UndoOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 const cases = ref<CaseListItem[]>([])
 const loading = ref(false)
 const search = ref('')
+const view = ref<'active' | 'deleted'>('active')
+const VIEWS = [
+  { value: 'active', label: 'Đang dùng' },
+  { value: 'deleted', label: 'Đã xóa' }
+]
 const pagination = usePagination('ca bệnh')
 
 const visibleCases = computed(() => cases.value.filter(({ name, reasonForVisit }) => matchesSearch(search.value, name, reasonForVisit)))
@@ -21,7 +26,7 @@ const visibleCases = computed(() => cases.value.filter(({ name, reasonForVisit }
 const toFilters = (labels: Record<string, { text: string }>) =>
   Object.entries(labels).map(([value, { text }]) => ({ value, text }))
 
-const columns = [
+const activeColumns = [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
   { title: 'Tên ca bệnh', dataIndex: 'name', key: 'name', width: 210 },
   {
@@ -42,17 +47,57 @@ const columns = [
     title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 180,
     sorter: (a: CaseListItem, b: CaseListItem) => a.createdAt.localeCompare(b.createdAt)
   },
-  { title: 'Hành động', key: 'actions', width: 250, fixed: 'right' }
+  { title: 'Hành động', key: 'actions', width: 275, fixed: 'right' }
 ]
 
+const deletedColumns = [
+  ...activeColumns.filter(({ key }) => ['id', 'name', 'language', 'requestCount'].includes(key)),
+  {
+    title: 'Ngày xóa', dataIndex: 'deletedAt', key: 'deletedAt', width: 180,
+    sorter: (a: CaseListItem, b: CaseListItem) => (a.deletedAt ?? '').localeCompare(b.deletedAt ?? '')
+  },
+  { title: 'Người xóa', dataIndex: 'updatedBy', key: 'updatedBy', width: 200 },
+  { title: 'Hành động', key: 'actions', width: 150, fixed: 'right' }
+]
+
+const columns = computed(() => (view.value === 'deleted' ? deletedColumns : activeColumns))
+
 const load = async () => {
+  const requested = view.value
   loading.value = true
   try {
-    cases.value = await caseApi.listAll()
+    const items = await caseApi.listAll(requested === 'deleted')
+    if (view.value === requested) cases.value = items
   } catch (error) {
     notifyError(error, 'Lỗi khi tải ca bệnh')
   } finally {
-    loading.value = false
+    if (view.value === requested) loading.value = false
+  }
+}
+
+watch(view, () => {
+  cases.value = []
+  pagination.current = 1
+  load()
+})
+
+const removeCase = async ({ id }: CaseListItem) => {
+  try {
+    await caseApi.remove(id)
+    message.success('Đã xóa ca bệnh. Bạn có thể khôi phục trong mục Đã xóa.')
+    await load()
+  } catch (error) {
+    notifyError(error, 'Không xóa được ca bệnh')
+  }
+}
+
+const restoreCase = async ({ id }: CaseListItem) => {
+  try {
+    await caseApi.restore(id)
+    message.success('Đã khôi phục ca bệnh ở trạng thái Ẩn')
+    await load()
+  } catch (error) {
+    notifyError(error, 'Không khôi phục được ca bệnh')
   }
 }
 
@@ -81,6 +126,7 @@ onMounted(load)
   <PageHeader :title="$t('cases.title')" description="Quản lý thông tin ca bệnh trong hệ thống" />
   <a-card class="surface-card">
     <div class="table-toolbar">
+      <a-segmented v-model:value="view" :options="VIEWS" />
       <a-input-search
         v-model:value="search"
         class="search-input"
@@ -98,7 +144,7 @@ onMounted(load)
       :data-source="visibleCases"
       :loading="loading"
       :pagination="{ ...pagination, total: undefined }"
-      :scroll="{ x: 1095 }"
+      :scroll="{ x: view === 'deleted' ? 1040 : 1130 }"
       row-key="id"
       @change="handleTableChange"
     >
@@ -116,6 +162,16 @@ onMounted(load)
           {{ LANGUAGES[(record as CaseListItem).language]?.text ?? record.language }}
         </a-tag>
         <template v-else-if="column.key === 'createdAt'">{{ formatDateTime(record.createdAt) }}</template>
+        <template v-else-if="column.key === 'deletedAt'">{{ formatDateTime(record.deletedAt) }}</template>
+        <a-button
+          v-else-if="column.key === 'actions' && view === 'deleted'"
+          type="text"
+          size="small"
+          @click="restoreCase(record as CaseListItem)"
+        >
+          <template #icon><UndoOutlined /></template>
+          Khôi phục
+        </a-button>
         <a-space v-else-if="column.key === 'actions'">
           <a-button type="text" size="small" @click="$router.push(`/patient/cases/${record.id}`)">
             <template #icon><EyeOutlined /></template>
@@ -125,6 +181,18 @@ onMounted(load)
             <template #icon><EditOutlined /></template>
             {{ $t('common.edit') }}
           </a-button>
+          <a-popconfirm
+            title="Xóa ca bệnh này?"
+            description="Sinh viên sẽ không thấy ca này nữa. Kết quả thi cũ vẫn giữ nguyên và bạn có thể khôi phục."
+            ok-text="Xóa"
+            cancel-text="Hủy"
+            :overlay-style="{ maxWidth: '320px' }"
+            @confirm="removeCase(record as CaseListItem)"
+          >
+            <a-button type="text" danger size="small" aria-label="Xóa">
+              <template #icon><DeleteOutlined /></template>
+            </a-button>
+          </a-popconfirm>
         </a-space>
       </template>
     </a-table>

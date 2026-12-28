@@ -192,13 +192,22 @@ export class MockApi {
     if (path === '/admin/patients') {
       if (method === 'POST') return ok({ patientId: 99 })
       const term = query.search ?? ''
-      return paginate(this.db.cases.filter(item => item.name.includes(term)), query)
+      return paginate(this.db.cases.filter(item => item.name.includes(term) && Boolean(item.deletedAt) === (query.deleted === 'true')), query)
     }
     const match = path.match(/^\/admin\/patients\/(\w+)(?:\/(\w+))?$/)
     if (!match) return
     if (match[1] === '404') return fail(404, 12)
+    const listed = this.db.cases.find(item => item.id === Number(match[1]))
+    if (method === 'DELETE' || match[2] === 'restore') {
+      const deleting = method === 'DELETE'
+      if (!listed || Boolean(listed.deletedAt) === deleting) return fail(404, 3)
+      Object.assign(listed, {
+        deletedAt: deleting ? '2026-12-28T02:00:00Z' : undefined, status: 'HIDDEN', updatedBy: 'admin'
+      })
+      return ok()
+    }
     if (match[2] === 'status') {
-      this.db.cases.find(item => item.id === Number(match[1]))!.status = body.status
+      listed!.status = body.status
     }
     if (match[2] === 'profile') Object.assign(this.db.detail, body, { status: 'HIDDEN', images: this.db.detail.images })
     return ok(method === 'GET' ? this.db.detail : null)
