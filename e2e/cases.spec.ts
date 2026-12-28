@@ -104,3 +104,37 @@ test('xóa một mục khám không làm lẫn ảnh của mục khác', async (
   await expect.poll(() => api.sent('POST', /examination/).length).toBe(1)
   expect(api.sent('POST', /examination/)[0].body.clinicalRs[0].imageIds).toEqual([])
 })
+
+test('xóa ca bệnh, thấy trong mục Đã xóa rồi khôi phục về trạng thái ẩn', async ({ page, api }) => {
+  await page.goto('/patient/cases')
+  const row = rows(page).filter({ hasText: 'Đau răng hàm dưới' })
+  await row.getByRole('button', { name: 'Xóa' }).click()
+  await page.getByRole('button', { name: 'Hủy' }).click()
+  expect(api.sent('DELETE', /patients/)).toHaveLength(0)
+
+  await row.getByRole('button', { name: 'Xóa' }).click()
+  await page.locator('.ant-popconfirm-buttons .ant-btn-primary').click()
+  await expect(row).toHaveCount(0)
+  expect(api.sent('DELETE', /patients\/1$/)).toHaveLength(1)
+
+  await page.getByText('Đã xóa', { exact: true }).click()
+  await expect(rows(page)).toHaveCount(1)
+  await expect(row).toContainText('09:00 28/12/2026')
+  await expect(row).toContainText('admin')
+  await row.getByRole('button', { name: 'Khôi phục' }).click()
+  await expect(rows(page)).toHaveCount(0)
+
+  await page.getByText('Đang dùng', { exact: true }).click()
+  await page.getByPlaceholder('Tìm kiếm ca bệnh').fill('Đau răng')
+  await expect(row.getByRole('switch')).toHaveAttribute('aria-checked', 'false')
+})
+
+test('xóa ca bệnh lỗi thì ca vẫn còn trong danh sách', async ({ page, api }) => {
+  api.fail('DELETE', /patients\/\d+$/)
+  await page.goto('/patient/cases')
+  const row = rows(page).filter({ hasText: 'Đau răng hàm dưới' })
+  await row.getByRole('button', { name: 'Xóa' }).click()
+  await page.locator('.ant-popconfirm-buttons .ant-btn-primary').click()
+  await expect(page.getByText('Không xóa được ca bệnh')).toBeVisible()
+  await expect(row).toBeVisible()
+})

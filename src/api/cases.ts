@@ -10,12 +10,15 @@ const DIFF_DIAGNOSES = `${PATIENT_API}/diff-diagnoses`
 const UPLOAD_TIMEOUT = 60000
 
 export const caseApi = {
-  listAll: () => fetchAll(params => getPage<CaseListItem>(CASES, params)),
+  listAll: (deleted = false) =>
+    fetchAll(params => getPage<CaseListItem>(CASES, deleted ? { ...params, deleted } : params)),
   get: (id: string | number) => getData<CaseDetail>(`${CASES}/${id}`),
   create: async (data: ProfilePayload) =>
     (await http.post<ApiResponse<{ patientId: number }>>(CASES, data)).data.data.patientId,
   createExamination: (id: number, data: ExaminationPayload) => http.post(`${CASES}/${id}/examination`, data),
   setStatus: (id: number, status: CaseStatus) => http.patch(`${CASES}/${id}/status`, { status }),
+  remove: (id: number) => http.delete(`${CASES}/${id}`),
+  restore: (id: number) => http.patch(`${CASES}/${id}/restore`),
   updateProfile: (id: number, data: ProfilePayload & { aiContext: string; instruction: string }) =>
     http.patch(`${CASES}/${id}/profile`, data),
   updateDiagnosis: (id: number, data: { finalDiagnosis: string; treatment: string }) =>

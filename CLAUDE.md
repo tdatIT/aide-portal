@@ -45,6 +45,7 @@ npm only; do not add a yarn or pnpm lockfile. There is no linter.
 ## Backend behaviour the UI works around
 
 - Lists can come back as `items: null`.
+- `DELETE /admin/patients/:id` is a soft delete; `GET /admin/patients?deleted=true` lists deleted cases and `PATCH /admin/patients/:id/restore` brings one back as `HIDDEN`. Deleted cases return 404 on every other admin route.
 - Updating a case profile always sets the case to `HIDDEN`, and the language cannot be changed after creation.
 - The exam list omits AI feedback; `GET /admin/exam-session/:id` has it.
 - The exam `to_date` filter compares with midnight, so the UI sends the next day.

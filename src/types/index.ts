@@ -72,6 +72,8 @@ export interface CaseListItem {
   requestCount: number
   status: CaseStatus
   createdAt: string
+  updatedBy: string
+  deletedAt?: string
   statusLoading?: boolean
 }
 
