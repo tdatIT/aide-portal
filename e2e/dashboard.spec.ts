@@ -28,3 +28,23 @@ test('API số liệu lỗi thì chỉ báo một lần', async ({ page, api }) 
   await page.goto('/dashboard')
   await expect(page.locator('.ant-message-error')).toHaveCount(1)
 })
+
+test('đang tải thì các thẻ giữ nguyên kích thước và vẫn hiện tiêu đề', async ({ page, api: _api }) => {
+  let release = () => {}
+  const released = new Promise<void>(resolve => (release = resolve))
+  await page.route(/online-user|count-by-status/, async route => {
+    await released
+    await route.fallback()
+  })
+  await page.goto('/dashboard')
+  await expect(page.locator('.ant-statistic-content-value').first()).toHaveText('120')
+  const heights = () => page.locator('.surface-card').evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().height)))
+  const loading = await heights()
+  await expect(page.getByText('Người dùng online')).toBeVisible()
+  expect(new Set(loading.slice(0, 4)).size).toBe(1)
+
+  release()
+  await expect(page.locator('canvas')).toBeVisible()
+  await expect(page.locator('.ant-statistic-content-value')).toHaveText(['120', '4', '3', '7'])
+  expect(await heights()).toEqual(loading)
+})

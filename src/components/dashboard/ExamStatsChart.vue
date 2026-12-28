@@ -82,6 +82,7 @@ onBeforeUnmount(() => chart?.destroy())
 <style scoped>
 .chart {
   position: relative;
-  height: clamp(260px, 36vh, 720px);
+  min-width: 0;
+  height: 100%;
 }
 </style>

@@ -66,17 +66,60 @@ onBeforeUnmount(() => clearInterval(timer))
   <PageHeader :title="$t('menu.dashboard')" :description="clock" />
   <a-row :gutter="[16, 16]">
     <a-col v-for="card in cards" :key="card.title" :xs="24" :sm="12" :lg="6">
-      <a-card class="surface-card" :loading="card.loading">
+      <a-card class="surface-card" :aria-busy="card.loading">
         <a-statistic :title="$t(card.title)" :value="card.value" :value-style="{ color: card.color }">
           <template #prefix><component :is="card.icon()" /></template>
+          <template v-if="card.loading" #formatter><span class="value-placeholder" /></template>
         </a-statistic>
       </a-card>
     </a-col>
     <a-col :span="24">
-      <a-card class="surface-card" title="Thống kê bài kiểm tra (7 ngày gần đây)" :loading="isChartLoading">
-        <ExamStatsChart v-if="hasExams" :days="examDays" />
-        <a-empty v-else description="Không có dữ liệu thống kê" />
+      <a-card class="surface-card" title="Thống kê bài kiểm tra (7 ngày gần đây)">
+        <div class="chart-area" :aria-busy="isChartLoading">
+          <div v-if="isChartLoading" class="chart-placeholder" />
+          <ExamStatsChart v-else-if="hasExams" :days="examDays" />
+          <a-empty v-else description="Không có dữ liệu thống kê" />
+        </div>
       </a-card>
     </a-col>
   </a-row>
 </template>
+
+<style scoped>
+.value-placeholder {
+  display: inline-block;
+  width: 2.5em;
+  height: 0.8em;
+}
+
+.value-placeholder,
+.chart-placeholder {
+  background: var(--border);
+  border-radius: 4px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.chart-area {
+  display: grid;
+  align-items: center;
+  height: clamp(260px, 36vh, 720px);
+}
+
+.chart-placeholder {
+  height: 100%;
+  opacity: 0.4;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value-placeholder,
+  .chart-placeholder {
+    animation: none;
+  }
+}
+</style>
