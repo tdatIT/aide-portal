@@ -194,7 +194,7 @@ export class MockApi {
       const term = query.search ?? ''
       return paginate(this.db.cases.filter(item => item.name.includes(term) && Boolean(item.deletedAt) === (query.deleted === 'true')), query)
     }
-    const match = path.match(/^\/admin\/patients\/(\w+)(?:\/(\w+))?$/)
+    const match = path.match(/^\/admin\/patients\/(\w+)(?:\/([\w-]+))?$/)
     if (!match) return
     if (match[1] === '404') return fail(404, 12)
     const listed = this.db.cases.find(item => item.id === Number(match[1]))
@@ -208,6 +208,11 @@ export class MockApi {
     }
     if (match[2] === 'status') {
       listed!.status = body.status
+    }
+    if (path.endsWith('/access-code')) {
+      if (!/^([a-z0-9]{6})?$/i.test(body.accessCode)) return fail(400, 1)
+      listed!.accessCode = this.db.detail.accessCode = body.accessCode.toUpperCase()
+      return ok()
     }
     if (match[2] === 'profile') Object.assign(this.db.detail, body, { status: 'HIDDEN', images: this.db.detail.images })
     return ok(method === 'GET' ? this.db.detail : null)

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import ImageGrid from '@/components/common/ImageGrid.vue'
 import RichTextContent from '@/components/common/RichTextContent.vue'
+import AccessCodeModal from '@/components/patient/AccessCodeModal.vue'
 import CaseNotFound from '@/components/patient/CaseNotFound.vue'
 import ResultList from '@/components/patient/ResultList.vue'
 import { useCaseDetail } from '@/composables/useCaseDetail'
 import { CASE_STATUSES, GENDERS, LANGUAGES } from '@/constants/case'
 import { formatDateTime } from '@/utils/date'
 import { EditOutlined } from '@ant-design/icons-vue'
+import { ref } from 'vue'
 
 const props = defineProps<{ id: string }>()
 const { caseData, loading, notFound } = useCaseDetail(props.id)
+const isCodeOpen = ref(false)
 
 const OVERVIEW_FIELDS = [
   { key: 'reasonForVisit', label: 'Lý do khám' },
@@ -52,6 +55,12 @@ const OVERVIEW_FIELDS = [
                 </a-tag>
               </a-descriptions-item>
               <a-descriptions-item label="Lượt thực hiện">{{ caseData.requestCount }}</a-descriptions-item>
+              <a-descriptions-item label="Mật khẩu">
+                <span>{{ caseData.accessCode || 'Không đặt' }}</span>
+                <a-button type="link" size="small" @click="isCodeOpen = true">
+                  {{ caseData.accessCode ? 'Đổi mật khẩu' : 'Đặt mật khẩu' }}
+                </a-button>
+              </a-descriptions-item>
             </a-descriptions>
           </a-card>
           <a-card title="Hình ảnh" class="surface-card">
@@ -120,6 +129,11 @@ const OVERVIEW_FIELDS = [
           </a-card>
         </a-col>
       </a-row>
+      <AccessCodeModal
+        :target="isCodeOpen ? caseData : null"
+        @close="isCodeOpen = false"
+        @saved="caseData.accessCode = $event"
+      />
     </template>
   </a-spin>
 </template>

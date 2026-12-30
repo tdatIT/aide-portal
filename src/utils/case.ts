@@ -1,3 +1,4 @@
+import { ACCESS_CODE_LENGTH } from '@/constants/case'
 import type { Category, DiffDiagnosis, DiffDiagnosisDraft, ExamResult, ExamResultDraft, Language } from '@/types'
 
 let lastKey = 0
@@ -31,3 +32,9 @@ export const toPersistedImages = (images?: { id: number; url: string }[] | null)
 export const createDiffDraft = (): DiffDiagnosisDraft => ({ key: nextKey(), name: '', score: false })
 
 export const toDiffDraft = ({ id, name, score }: DiffDiagnosis): DiffDiagnosisDraft => ({ key: nextKey(), id, name, score })
+
+// Leaves out characters that look alike when read aloud or written on a board: 0/O, 1/I/L.
+const CODE_CHARACTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+
+export const createAccessCode = () =>
+  Array.from(crypto.getRandomValues(new Uint32Array(ACCESS_CODE_LENGTH)), value => CODE_CHARACTERS[value % CODE_CHARACTERS.length]).join('')

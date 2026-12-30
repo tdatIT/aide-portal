@@ -74,6 +74,7 @@ export interface CaseListItem {
   createdAt: string
   updatedBy: string
   deletedAt?: string
+  accessCode?: string
   statusLoading?: boolean
 }
 
@@ -134,6 +135,7 @@ export interface CaseDetail extends CaseProfile {
   status: CaseStatus
   aiContext: string
   instruction: string
+  accessCode?: string
   images: CaseImage[] | null
   clinicalResult: ExamResult[] | null
   paraclinicalResult: ExamResult[] | null

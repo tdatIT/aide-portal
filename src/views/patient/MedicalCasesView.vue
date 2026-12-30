@@ -2,6 +2,7 @@
 import { caseApi } from '@/api/cases'
 import PageHeader from '@/components/common/PageHeader.vue'
 import RowAction from '@/components/common/RowAction.vue'
+import AccessCodeModal from '@/components/patient/AccessCodeModal.vue'
 import { usePagination } from '@/composables/usePagination'
 import { useResponsiveTable } from '@/composables/useResponsiveTable'
 import { CASE_STATUSES, LANGUAGES } from '@/constants/case'
@@ -9,13 +10,14 @@ import type { CaseListItem } from '@/types'
 import { formatDateTime } from '@/utils/date'
 import { notifyError } from '@/utils/notify'
 import { matchesSearch } from '@/utils/text'
-import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined, UndoOutlined } from '@ant-design/icons-vue'
+import { DeleteOutlined, EditOutlined, EyeOutlined, LockOutlined, PlusOutlined, UndoOutlined, UnlockOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import { computed, onMounted, ref, watch } from 'vue'
 
 const cases = ref<CaseListItem[]>([])
 const loading = ref(false)
 const search = ref('')
+const codeTarget = ref<CaseListItem | null>(null)
 const view = ref<'active' | 'deleted'>('active')
 const VIEWS = [
   { value: 'active', label: 'Đang dùng' },
@@ -30,9 +32,9 @@ const toFilters = (labels: Record<string, { text: string }>) =>
 
 const activeColumns = [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 50, denseWidth: 45 },
-  { title: 'Tên ca bệnh', dataIndex: 'name', key: 'name', width: 190, denseWidth: 195 },
+  { title: 'Tên ca bệnh', dataIndex: 'name', key: 'name', width: 176, denseWidth: 188 },
   {
-    title: 'Ngôn ngữ', dataIndex: 'language', key: 'language', width: 125, denseWidth: 105,
+    title: 'Ngôn ngữ', dataIndex: 'language', key: 'language', width: 125, denseWidth: 100,
     filters: toFilters(LANGUAGES),
     onFilter: (value: string, record: CaseListItem) => record.language === value
   },
@@ -41,7 +43,7 @@ const activeColumns = [
     sorter: (a: CaseListItem, b: CaseListItem) => a.requestCount - b.requestCount
   },
   {
-    title: 'Trạng thái', dataIndex: 'status', key: 'status', width: 160, denseWidth: 130,
+    title: 'Trạng thái', dataIndex: 'status', key: 'status', width: 150, denseWidth: 130,
     filters: toFilters(CASE_STATUSES),
     onFilter: (value: string, record: CaseListItem) => record.status === value
   },
@@ -49,7 +51,7 @@ const activeColumns = [
     title: 'Ngày tạo', dataIndex: 'createdAt', key: 'createdAt', width: 170, denseWidth: 125,
     sorter: (a: CaseListItem, b: CaseListItem) => a.createdAt.localeCompare(b.createdAt)
   },
-  { title: 'Hành động', key: 'actions', width: 265, denseWidth: 120, fixed: 'right' }
+  { title: 'Hành động', key: 'actions', width: 295, denseWidth: 148, fixed: 'right' }
 ]
 
 const deletedColumns = [
@@ -175,6 +177,18 @@ onMounted(load)
         <a-space v-else-if="column.key === 'actions'" :size="4">
           <RowAction :label="$t('cases.viewDetail')" :icon="EyeOutlined" @click="$router.push(`/patient/cases/${record.id}`)" />
           <RowAction :label="$t('common.edit')" :icon="EditOutlined" @click="$router.push(`/patient/cases/${record.id}/edit`)" />
+          <a-button
+            type="text"
+            size="small"
+            aria-label="Mật khẩu"
+            :title="record.accessCode ? `Mật khẩu: ${record.accessCode}` : 'Đặt mật khẩu'"
+            @click="codeTarget = record as CaseListItem"
+          >
+            <template #icon>
+              <LockOutlined v-if="record.accessCode" class="locked" />
+              <UnlockOutlined v-else />
+            </template>
+          </a-button>
           <a-popconfirm
             title="Xóa ca bệnh này?"
             description="Sinh viên sẽ không thấy ca này nữa. Kết quả thi cũ vẫn giữ nguyên và bạn có thể khôi phục."
@@ -191,4 +205,11 @@ onMounted(load)
       </template>
     </a-table>
   </a-card>
+  <AccessCodeModal :target="codeTarget" @close="codeTarget = null" @saved="codeTarget!.accessCode = $event" />
 </template>
+
+<style scoped>
+.locked {
+  color: var(--primary);
+}
+</style>
