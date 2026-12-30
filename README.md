@@ -15,7 +15,7 @@ npm ci
 npm run dev        # http://localhost:5173
 ```
 
-> `.env.development` trỏ tới API thật ở `*.aide-edu.space`. Muốn dùng backend trên máy, tạo `.env.development.local` và ghi đè các biến bên dưới.
+> `.env.development` trỏ tới API thật ở `*.aide-edu.com`. Muốn dùng backend trên máy, tạo `.env.development.local` và ghi đè các biến bên dưới.
 
 | Biến | Ý nghĩa |
 |---|---|
