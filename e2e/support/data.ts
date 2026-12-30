@@ -6,7 +6,7 @@ const category = (id: number, nameVi: string, nameEn: string) => ({
 
 const listCase = (id: number, name: string, language: string, status: string, requestCount: number) => ({
   id, name, language, status, requestCount, gender: 'MALE', age: 40,
-  createdAt: at(id), updatedAt: at(id), updatedBy: 'system', images: null, deletedAt: undefined as string | undefined
+  createdAt: at(id), updatedAt: at(id), updatedBy: 'system', images: null, deletedAt: undefined as string | undefined, accessCode: ''
 })
 
 export const PIXEL =

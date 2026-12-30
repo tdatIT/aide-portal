@@ -18,3 +18,4 @@ export const RESULT_KINDS = {
 }
 
 export const MAX_IMAGES = 5
+export const ACCESS_CODE_LENGTH = 6

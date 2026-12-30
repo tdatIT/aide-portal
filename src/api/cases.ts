@@ -17,6 +17,7 @@ export const caseApi = {
     (await http.post<ApiResponse<{ patientId: number }>>(CASES, data)).data.data.patientId,
   createExamination: (id: number, data: ExaminationPayload) => http.post(`${CASES}/${id}/examination`, data),
   setStatus: (id: number, status: CaseStatus) => http.patch(`${CASES}/${id}/status`, { status }),
+  setAccessCode: (id: number, accessCode: string) => http.patch(`${CASES}/${id}/access-code`, { accessCode }),
   remove: (id: number) => http.delete(`${CASES}/${id}`),
   restore: (id: number) => http.patch(`${CASES}/${id}/restore`),
   updateProfile: (id: number, data: ProfilePayload & { aiContext: string; instruction: string }) =>
